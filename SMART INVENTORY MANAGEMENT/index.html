@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Inventory Manager - Linked List Visualizer</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="An interactive inventory management dashboard using custom JavaScript Linked Lists, featuring real-time data structures visualizer, sorting animations, and analytics.">
+  <meta name="keywords" content="linked list, inventory management, data structures, algorithm visualizer, javascript, glassmorphism">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="package-search"></i>
+        </div>
+        <div class="brand-text">
+          <h1>SmartStock</h1>
+          <span>Inventory management</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-target="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-target="inventory">
+          <i data-lucide="boxes"></i>
+          <span>Inventory List</span>
+        </button>
+        <button class="nav-btn" data-target="visualizer">
+          <i data-lucide="git-commit"></i>
+          <span>List Visualizer</span>
+        </button>
+        <button class="nav-btn" data-target="help">
+          <i data-lucide="help-circle"></i>
+          <span>Data Structure Info</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="avatar"><i data-lucide="user"></i></div>
+          <div class="user-details">
+            <p class="user-name">Manager Account</p>
+            <p class="user-role">Administrator</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top header bar -->
+      <header class="top-bar">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="header-actions">
+          <div class="date-display" id="current-date">Wednesday, June 10, 2026</div>
+          <button class="btn btn-primary" id="btn-quick-add">
+            <i data-lucide="plus"></i>
+            <span>Add Product</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- PANELS CONTAINER -->
+      <div class="panels-container">
+        
+        <!-- DASHBOARD PANEL -->
+        <section id="panel-dashboard" class="panel active">
+          <!-- Metric Cards Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card bg-glow-blue">
+              <div class="metric-header">
+                <span class="metric-title">Total Products</span>
+                <div class="metric-icon"><i data-lucide="package"></i></div>
+              </div>
+              <div class="metric-value" id="metric-total-products">0</div>
+              <div class="metric-desc">Count of active linked list nodes</div>
+            </div>
+            <div class="metric-card bg-glow-green">
+              <div class="metric-header">
+                <span class="metric-title">Total Stock Value</span>
+                <div class="metric-icon"><i data-lucide="dollar-sign"></i></div>
+              </div>
+              <div class="metric-value" id="metric-total-value">$0.00</div>
+              <div class="metric-desc">Aggregate value of all stock nodes</div>
+            </div>
+            <div class="metric-card bg-glow-yellow">
+              <div class="metric-header">
+                <span class="metric-title">Low Stock Items</span>
+                <div class="metric-icon"><i data-lucide="alert-triangle"></i></div>
+              </div>
+              <div class="metric-value" id="metric-low-stock">0</div>
+              <div class="metric-desc">Nodes where quantity &le; threshold</div>
+            </div>
+            <div class="metric-card bg-glow-purple">
+              <div class="metric-header">
+                <span class="metric-title">Product Categories</span>
+                <div class="metric-icon"><i data-lucide="tags"></i></div>
+              </div>
+              <div class="metric-value" id="metric-total-categories">0</div>
+              <div class="metric-desc">Unique groupings in list</div>
+            </div>
+          </div>
+
+          <!-- Dashboard Charts / Insights Row -->
+          <div class="dashboard-grid">
+            <!-- Low stock list card -->
+            <div class="dashboard-card card-half">
+              <h3><i data-lucide="bell" class="card-icon"></i>Low Stock Warnings</h3>
+              <div class="card-body scrollable-body" id="low-stock-list">
+                <!-- Low stock warnings rendered dynamically -->
+                <div class="empty-state">
+                  <i data-lucide="check-circle-2"></i>
+                  <p>All products are sufficiently stocked!</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category distribution card -->
+            <div class="dashboard-card card-half">
+              <h3><i data-lucide="pie-chart" class="card-icon"></i>Category Distribution</h3>
+              <div class="card-body scrollable-body" id="category-distribution">
+                <!-- Custom bars rendered dynamically -->
+                <div class="empty-state">
+                  <i data-lucide="tag"></i>
+                  <p>No category data available.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVENTORY LIST PANEL -->
+        <section id="panel-inventory" class="panel">
+          <div class="table-controls">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="inventory-search" placeholder="Search product name or ID...">
+            </div>
+            
+            <div class="filter-actions">
+              <div class="select-wrapper">
+                <label for="inventory-sort">Sort Linked List By:</label>
+                <select id="inventory-sort">
+                  <option value="id">Product ID</option>
+                  <option value="name">Product Name</option>
+                  <option value="price">Price (Low to High)</option>
+                  <option value="quantity">Quantity (Low to High)</option>
+                </select>
+              </div>
+              
+              <div class="select-wrapper">
+                <label for="inventory-filter-category">Category:</label>
+                <select id="inventory-filter-category">
+                  <option value="all">All Categories</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Product Details</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Reorder Level</th>
+                  <th>Stock Status</th>
+                  <th class="actions-header">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body">
+                <!-- Table rows generated dynamically -->
+              </tbody>
+            </table>
+            <div id="table-empty-state" class="empty-state hidden">
+              <i data-lucide="archive-x"></i>
+              <p>No products found. Click "Add Product" to create one!</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIST VISUALIZER PANEL -->
+        <section id="panel-visualizer" class="panel">
+          <!-- Controls -->
+          <div class="visualizer-controls">
+            <div class="control-group">
+              <button class="btn btn-icon" id="btn-vis-play" title="Play Simulation">
+                <i data-lucide="play"></i>
+              </button>
+              <button class="btn btn-icon" id="btn-vis-pause" title="Pause Simulation" disabled>
+                <i data-lucide="pause"></i>
+              </button>
+              <button class="btn btn-icon" id="btn-vis-step" title="Next Step" disabled>
+                <i data-lucide="chevrons-right"></i>
+              </button>
+              <button class="btn btn-icon btn-danger" id="btn-vis-reset" title="Cancel & Reset Animation">
+                <i data-lucide="refresh-cw"></i>
+              </button>
+            </div>
+
+            <div class="control-group slider-group">
+              <label for="speed-slider">Speed:</label>
+              <input type="range" id="speed-slider" min="300" max="2500" value="1000" step="100">
+              <span id="speed-value">1.0s</span>
+            </div>
+
+            <div class="control-group info-pill">
+              <span id="visualizer-status">Status: Idle</span>
+            </div>
+          </div>
+
+          <!-- Canvas/Visualization workspace -->
+          <div class="visualizer-workspace-container">
+            <div class="visualizer-workspace" id="visualizer-workspace">
+              <!-- Linked List nodes and arrows will be generated dynamically -->
+              <div id="head-pointer" class="pointer-label head-label">Head</div>
+              <div id="visualizer-nodes-container" class="nodes-row">
+                <!-- Dynamically rendered list nodes -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation Logs Console -->
+          <div class="visualizer-console">
+            <div class="console-header">
+              <div class="console-title">
+                <i data-lucide="terminal"></i>
+                <span>Linked List Traversal Step Console</span>
+              </div>
+              <button class="btn btn-sm btn-clear-console" id="btn-clear-console">Clear Console</button>
+            </div>
+            <div class="console-body" id="console-body">
+              <div class="console-line system-msg">> Visualizer ready. Select an action to view step-by-step pointers.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HELP / INFORMATION PANEL -->
+        <section id="panel-help" class="panel">
+          <div class="help-grid">
+            <div class="help-card glass-panel">
+              <h2><i data-lucide="git-branch" class="card-icon text-indigo"></i>Linked List Basics</h2>
+              <p>A <strong>Linked List</strong> is a linear data structure where elements (nodes) are not stored in contiguous memory locations. Instead, each element points to the next using a reference or pointer.</p>
+              <div class="code-box">
+                <pre><code>[Head] ➔ [Node 1 (Next)] ➔ [Node 2 (Next)] ➔ [Null]</code></pre>
+              </div>
+              <p>In our system, every inventory product is stored as a <code>Node</code> inside a custom <code>LinkedList</code> class. Re-ordering of stock or changes in views dynamically re-links these elements.</p>
+            </div>
+
+            <div class="help-card glass-panel">
+              <h2><i data-lucide="clock" class="card-icon text-emerald"></i>Time Complexity (Big O)</h2>
+              <table class="complexity-table">
+                <thead>
+                  <tr>
+                    <th>Operation</th>
+                    <th>Linked List</th>
+                    <th>Array (Contiguous)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Access / Search</strong></td>
+                    <td class="text-bad">O(N)</td>
+                    <td class="text-good">O(1)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Insert (Head)</strong></td>
+                    <td class="text-good">O(1)</td>
+                    <td class="text-bad">O(N)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Insert (Sorted)</strong></td>
+                    <td class="text-bad">O(N)</td>
+                    <td class="text-bad">O(N)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Delete (known ref)</strong></td>
+                    <td class="text-good">O(1)</td>
+                    <td class="text-bad">O(N)</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-note">* Arrays are fast at random access, but inserting or deleting elements requires shifting other items in memory, whereas Linked Lists only require pointer changes.</p>
+            </div>
+
+            <div class="help-card glass-panel card-wide">
+              <h2><i data-lucide="sliders" class="card-icon text-purple"></i>Control Panel &amp; Database Actions</h2>
+              <p>Need some sample inventory items to test sorting and searching algorithms? Click the button below to pre-populate the database with 5 distinct products from different categories.</p>
+              <div class="help-actions">
+                <button class="btn btn-success" id="btn-load-mock">
+                  <i data-lucide="database"></i>
+                  <span>Load Mock Inventory</span>
+                </button>
+                <button class="btn btn-danger" id="btn-clear-db">
+                  <i data-lucide="trash-2"></i>
+                  <span>Clear All Products</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ADD / EDIT PRODUCT MODAL -->
+  <div class="modal-backdrop" id="product-modal">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="modal-title">Add New Product</h3>
+        <button class="btn-close-modal" id="btn-close-modal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="product-form" class="modal-body">
+        <!-- Hidden input for Edit state -->
+        <input type="hidden" id="form-edit-id">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-product-id">Product ID <span class="required">*</span></label>
+            <input type="text" id="form-product-id" required placeholder="e.g. 101">
+            <span class="field-hint" id="id-field-hint">Must be a unique identifier.</span>
+          </div>
+          <div class="form-group">
+            <label for="form-category">Category <span class="required">*</span></label>
+            <input type="text" id="form-category" required list="categories-list" placeholder="e.g., Electronics">
+            <datalist id="categories-list">
+              <option value="Electronics">
+              <option value="Groceries">
+              <option value="Clothing">
+              <option value="Kitchenware">
+              <option value="Office Supplies">
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-name">Product Name <span class="required">*</span></label>
+          <input type="text" id="form-name" required placeholder="e.g. Wireless Mouse">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="form-price">Unit Price ($) <span class="required">*</span></label>
+            <input type="number" id="form-price" step="0.01" min="0" required placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="form-quantity">Initial Stock <span class="required">*</span></label>
+            <input type="number" id="form-quantity" min="0" required placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="form-reorder">Reorder Threshold <span class="required">*</span></label>
+            <input type="number" id="form-reorder" min="0" required placeholder="0">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-modal">Add Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Javascript Imports -->
+  <script src="linkedList.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
